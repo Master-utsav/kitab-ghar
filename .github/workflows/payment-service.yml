@@ -1,0 +1,52 @@
+name: Build and Deploy payment-service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend-services/payment-service/**"
+      - ".github/workflows/payment-service.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend-services/payment-service
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/kitab-ghar-payment-service:latest
+
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        with:
+          host: ${{ secrets.PAYMENT_SERVICE_HOST || secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: DOCKERHUB_USERNAME
+          script: |
+            docker pull $DOCKERHUB_USERNAME/kitab-ghar-payment-service:latest
+
+            # Stop and remove existing PM2 process & container
+            pm2 delete payment-service || true
+            docker stop payment-service || true
+            docker rm payment-service || true
+
+            # Run container in foreground so PM2 manages its lifecycle and logs
+            pm2 start "docker run --rm --name payment-service -p 8084:8084 -v $HOME/secrets/kitab-ghar/payment-service/application.properties:/app/config/application.properties:ro $DOCKERHUB_USERNAME/kitab-ghar-payment-service:latest" --name payment-service
+
+            pm2 save
+            docker image prune -f

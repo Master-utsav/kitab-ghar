@@ -10,5 +10,5 @@ public interface IOtpDao {
 	Otp deleteOtp(Long otpId);
 	List<Otp> getAllExpiryOtp();
 	void deteleAllWhereIsExpiryTrue();
-
+	Otp saveOtp(Otp otp);
 }

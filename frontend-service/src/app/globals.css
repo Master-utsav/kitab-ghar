@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sage: var(--sage);
+  --color-amber: var(--amber);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  /* Looseleaf Book House Palette */
+  --background: #faf6ee;
+  --foreground: #2b2118;
+  --card: #fffdf9;
+  --card-foreground: #2b2118;
+  --popover: #fffdf9;
+  --popover-foreground: #2b2118;
+  --primary: #9a3f2b;
+  --primary-foreground: #fffdf9;
+  --secondary: #f1e9da;
+  --secondary-foreground: #3a2d21;
+  --muted: #f1e9da;
+  --muted-foreground: #6e5d4f;
+  --accent: #ede2cf;
+  --accent-foreground: #2b2118;
+  --destructive: #a12c22;
+  --destructive-foreground: #fffdf9;
+  --border: #e0d5c1;
+  --input: #d9ccb4;
+  --ring: #9a3f2b;
+  --sage: #3b5e4b;
+  --amber: #b8863b;
+  --radius: 0.5rem;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle looseleaf notebook horizontal rules */
+.paper-ruled {
+  background-color: #fffdf9;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 31px,
+    rgba(196, 179, 148, 0.28) 32px
+  );
+  background-size: 100% 32px;
+}
+
+/* Subtle dotted notebook background */
+.paper-grid {
+  background-color: #faf6ee;
+  background-image: radial-gradient(
+    rgba(154, 127, 94, 0.18) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+/* Looseleaf vertical margin rule */
+.looseleaf-margin {
+  position: relative;
+}
+.looseleaf-margin::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 28px;
+  width: 1px;
+  background-color: rgba(185, 88, 70, 0.28);
+  pointer-events: none;
+}
+
+/* Tactile book spine edge */
+.book-spine {
+  box-shadow:
+    inset 6px 0 12px -6px rgba(43, 33, 24, 0.35),
+    0 6px 18px -8px rgba(43, 33, 24, 0.22);
+}
+
+/* Custom scrollbar in warm sepia tones */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1e9da;
+}
+::-webkit-scrollbar-thumb {
+  background: #c9baa0;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b19e7f;
+}

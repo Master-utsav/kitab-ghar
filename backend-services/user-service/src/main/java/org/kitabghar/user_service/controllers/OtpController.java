@@ -4,63 +4,59 @@ import java.util.Map;
 
 import org.kitabghar.user_service.dto.ApiResponse;
 import org.kitabghar.user_service.dto.OtpDto;
+import org.kitabghar.user_service.dto.SendOtpRequest;
 import org.kitabghar.user_service.dto.UserDto;
+import org.kitabghar.user_service.dto.VerifyOtpRequest;
 import org.kitabghar.user_service.enums.ResponseStatus;
-import org.kitabghar.user_service.service.OtpService;
-import org.kitabghar.user_service.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
+import org.kitabghar.user_service.service.IOtpService;
+import org.kitabghar.user_service.service.IUserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/v1/otp")
 public class OtpController {
 
-	@Autowired
-	private OtpService otpService;
-
-	@Autowired
-	private UserService userService;
-
-	@Autowired
-	private Environment env;
-
+	private final IOtpService otpService;
+	private final IUserService userService;
 	private final RestClient restClient;
+	private final String mailServiceBaseUrl;
 
-	public OtpController(RestClient.Builder restClientBuilder) {
+	public OtpController(
+			IOtpService otpService,
+			IUserService userService,
+			RestClient.Builder restClientBuilder,
+			@Value("${mail.service.base-url:http://localhost:8082}") String mailServiceBaseUrl) {
+		this.otpService = otpService;
+		this.userService = userService;
 		this.restClient = restClientBuilder.build();
+		this.mailServiceBaseUrl = mailServiceBaseUrl;
 	}
 
 	@PostMapping("/send-otp")
-	public ResponseEntity<ApiResponse<String>> sendOtpPostMapper(@RequestBody OtpDto otpDto) {
-		Long userId = otpDto.getUserId();
+	public ResponseEntity<ApiResponse<String>> sendOtpPostMapper(@Valid @RequestBody SendOtpRequest request) {
+		Long userId = request.getUserId();
 		UserDto user = userService.getUser(userId);
 		String email = user.getEmail();
 
 		OtpDto newOtpDto = otpService.createOtp(userId);
 
-		String html = """
-				<div style="font-family: Arial, sans-serif; padding: 20px;">
-				  <h2>Kitab Ghar - Email Verification</h2>
-				  <p>Your OTP for email verification is:</p>
-				  <h1 style="letter-spacing: 4px;">%s</h1>
-				  <p>This code expires in 10 minutes.</p>
-				</div>
-				""".formatted(newOtpDto.getOtp());
-
-		String mailServiceBaseUrl = env.getProperty("mail.service.base-url");
-		String url = mailServiceBaseUrl + "/mail/otp/verify-email";
-
+		String url = mailServiceBaseUrl + "/mail/auth/send-otp";
 		Map<String, String> mailPayload = Map.of(
 				"to", email,
-				"html", html
+				"otp", newOtpDto.getOtp(),
+				"userName", user.getUserName()
 		);
 
 		restClient.post()
@@ -77,6 +73,33 @@ public class OtpController {
 						ResponseStatus.SUCCESS,
 						"OTP sent successfully",
 						email
+				));
+	}
+
+	@PostMapping("/verify-otp")
+	public ResponseEntity<ApiResponse<Boolean>> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
+		boolean verified = otpService.verifyOtp(request.getUserId(), request.getOtp());
+		return ResponseEntity
+				.status(HttpStatus.OK)
+				.body(new ApiResponse<>(
+						HttpStatus.OK,
+						ResponseStatus.SUCCESS,
+						"Email verified successfully",
+						verified
+				));
+	}
+
+	@DeleteMapping("/admin/cleanup-expired")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ApiResponse<Void>> cleanupExpiredOtps() {
+		otpService.deteleAllWhereIsExpiryTrue();
+		return ResponseEntity
+				.status(HttpStatus.OK)
+				.body(new ApiResponse<>(
+						HttpStatus.OK,
+						ResponseStatus.SUCCESS,
+						"Expired OTPs deleted successfully",
+						null
 				));
 	}
 }

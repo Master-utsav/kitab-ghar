@@ -2,6 +2,9 @@ package org.kitabghar.user_service.dto;
 
 import java.time.LocalDateTime;
 
+import org.kitabghar.user_service.enums.AuthProvider;
+import org.kitabghar.user_service.enums.UserRole;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.Email;
@@ -31,6 +34,12 @@ public class UserDto {
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 	private String password;
 
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	private UserRole role;
+
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	private AuthProvider authProvider;
+
 	private Boolean isEmailVerified;
 	private Boolean isDeleted;
 	private LocalDateTime createdAt;
@@ -38,11 +47,13 @@ public class UserDto {
 	public UserDto() {
 	}
 
-	public UserDto(Long userId, String userName, String email, Boolean isEmailVerified,
-			Boolean isDeleted, LocalDateTime createdAt) {
+	public UserDto(Long userId, String userName, String email, UserRole role, AuthProvider authProvider,
+			Boolean isEmailVerified, Boolean isDeleted, LocalDateTime createdAt) {
 		this.userId = userId;
 		this.userName = userName;
 		this.email = email;
+		this.role = role;
+		this.authProvider = authProvider;
 		this.isEmailVerified = isEmailVerified;
 		this.isDeleted = isDeleted;
 		this.createdAt = createdAt;
@@ -78,6 +89,22 @@ public class UserDto {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public UserRole getRole() {
+		return role;
+	}
+
+	public void setRole(UserRole role) {
+		this.role = role;
+	}
+
+	public AuthProvider getAuthProvider() {
+		return authProvider;
+	}
+
+	public void setAuthProvider(AuthProvider authProvider) {
+		this.authProvider = authProvider;
 	}
 
 	public Boolean getIsEmailVerified() {
