@@ -77,7 +77,6 @@ CREATE TABLE IF NOT EXISTS mail_logs (
   CONSTRAINT chk_mail_logs_status CHECK (status IN ('SENT', 'FAILED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
 -- =============================================================================
 -- 3. BOOK SERVICE DATABASE (kitab_ghar_book)
 -- =============================================================================
